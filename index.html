@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RUCHUANHO GAMES LISTE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#070111;color:#fff}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px;background:#120326;border-bottom:2px solid #ff00ea}
+.logo{font-size:28px;font-weight:bold;background:linear-gradient(45deg,#ff00ea,#00d9ff);-webkit-background-clip:text;color:transparent}
+nav{display:flex;gap:10px;flex-wrap:wrap;padding:15px;justify-content:center}
+nav button,.btn{
+background:linear-gradient(45deg,#ff00ea,#00d9ff);
+border:none;color:#fff;padding:12px 18px;border-radius:30px;font-size:16px;cursor:pointer;
+box-shadow:0 0 15px #ff00ea;
+}
+.page{padding:20px}
+.hidden{display:none}
+.hero,.box{
+background:#120326;border:1px solid #6d00ff;border-radius:20px;
+padding:20px;margin-bottom:20px;box-shadow:0 0 20px rgba(255,0,234,.4)
+}
+h1,h2{margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{text-align:center;background:#190530;padding:20px;border-radius:15px}
+input,textarea,select{
+width:100%;padding:12px;margin:10px 0;background:#0f0a1f;color:#fff;
+border:1px solid #ff00ea;border-radius:10px}
+.card{background:#190530;padding:15px;border-radius:15px;margin:15px 0}
+.card img{width:100%;border-radius:12px;max-height:220px;object-fit:cover}
+.actions{display:flex;gap:10px;margin-top:10px}
+@media(max-width:700px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🎮 RUCHUANHO GAMES LISTE</div>
+</header>
+
+<nav>
+<button onclick="show('home')">🏠 Accueil</button>
+<button onclick="show('add')">➕ Ajouter Jeu</button>
+<button onclick="show('list')">🎮 Ma Liste</button>
+</nav>
+
+<section id="home" class="page">
+<div class="hero">
+<h1>RUCHUANHO GAMES LISTE 🚀</h1>
+<p>Ajoutez, organisez et gérez tous vos jeux préférés avec style.</p>
+<br>
+<button class="btn" onclick="show('add')">COMMENCER</button>
+</div>
+
+<div class="stats">
+<div class="stat"><h2 id="nbGames">0</h2><p>Jeux ajoutés</p></div>
+<div class="stat"><h2>⭐</h2><p>Gaming Collection</p></div>
+<div class="stat"><h2>💾</h2><p>Local Storage</p></div>
+</div>
+</section>
+
+<section id="add" class="page hidden">
+<div class="box">
+<h2>Ajouter un jeu</h2>
+<input id="name" placeholder="Nom du jeu">
+<textarea id="desc" placeholder="Description"></textarea>
+<select id="status">
+<option>Tiko</option>
+<option>Vita</option>
+<option>Ho alaina</option>
+</select>
+<input type="file" id="img" accept="image/*">
+<button class="btn" onclick="saveGame()">Ajouter</button>
+</div>
+</section>
+
+<section id="list" class="page hidden">
+<div class="box">
+<h2>Ma Liste</h2>
+<input id="search" placeholder="Recherche..." oninput="render()">
+<div id="games"></div>
+</div>
+</section>
+
+<script>
+function show(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+render();
+}
+
+let games=JSON.parse(localStorage.getItem('games')||'[]');
+
+function saveGame(){
+let f=document.getElementById('img').files[0];
+if(!f){alert("Choisis une image.");return;}
+let reader=new FileReader();
+reader.onload=e=>{
+games.push({
+name:document.getElementById('name').value,
+desc:document.getElementById('desc').value,
+status:document.getElementById('status').value,
+img:e.target.result
+});
+localStorage.setItem('games',JSON.stringify(games));
+render();
+alert("Jeu ajouté !");
+}
+reader.readAsDataURL(f);
+}
+
+function del(i){
+games.splice(i,1);
+localStorage.setItem('games',JSON.stringify(games));
+render();
+}
+
+function render(){
+document.getElementById('nbGames').innerText=games.length;
+let q=(document.getElementById('search')?.value||'').toLowerCase();
+let zone=document.getElementById('games');
+if(!zone) return;
+zone.innerHTML='';
+games.filter(g=>g.name.toLowerCase().includes(q)).forEach((g,i)=>{
+zone.innerHTML += `
+<div class="card">
+<img src="${g.img}">
+<h2>${g.name}</h2>
+<p>${g.desc}</p>
+<p>⭐ ${g.status}</p>
+<div class="actions">
+<button class="btn" onclick="del(${i})">Supprimer</button>
+</div>
+</div>`;
+});
+}
+render();
+</script>
+</body>
+</html>
